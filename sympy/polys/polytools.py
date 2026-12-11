@@ -6927,17 +6927,18 @@ def to_rational_coeffs(f):
 
     def _try_rescale(f, f1=None):
         """
-        try rescaling ``x -> alpha*x`` to convert f to a polynomial
+        Try rescaling ``x -> alpha*x`` to convert f to a polynomial
         with rational coefficients.
-        Returns ``alpha, f``; if the rescaling is successful,
-        ``alpha`` is the rescaling factor, and ``f`` is the rescaled
-        polynomial; else ``alpha`` is ``None``.
+        Returns ``(lc, alpha, f)`` on success, where ``lc`` is the original
+        leading coefficient, ``alpha`` is the rescaling factor, and ``f``
+        is the rescaled polynomial. Returns ``None`` on failure.
         """
         if not len(f.gens) == 1 or not (f.gens[0]).is_Atom:
-            return None, f
+            return None
         n = f.degree()
         lc = f.LC()
-        f1 = f1 or f1.monic()
+        if f1 is None:
+            f1 = f.monic()
         coeffs = f1.all_coeffs()[1:]
         coeffs = [simplify(coeffx) for coeffx in coeffs]
         if len(coeffs) > 1 and coeffs[-2]:
@@ -6961,16 +6962,17 @@ def to_rational_coeffs(f):
 
     def _try_translate(f, f1=None):
         """
-        try translating ``x -> x + alpha`` to convert f to a polynomial
+        Try translating ``x -> x + alpha`` to convert f to a polynomial
         with rational coefficients.
-        Returns ``alpha, f``; if the translating is successful,
-        ``alpha`` is the translating factor, and ``f`` is the shifted
-        polynomial; else ``alpha`` is ``None``.
+        Returns ``(alpha, f)`` on success, where ``alpha`` is the
+        translation factor and ``f`` is the shifted polynomial.
+        Returns ``None`` on failure.
         """
         if not len(f.gens) == 1 or not (f.gens[0]).is_Atom:
-            return None, f
+            return None
         n = f.degree()
-        f1 = f1 or f1.monic()
+        if f1 is None:
+            f1 = f.monic()
         coeffs = f1.all_coeffs()[1:]
         c = simplify(coeffs[0])
         if c.is_Add and not c.is_rational:
