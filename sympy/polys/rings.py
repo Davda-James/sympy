@@ -836,8 +836,8 @@ class PolyRing(DefaultPrinting, IPolys[Er], Generic[Er]):
         domain_new = self.domain_new
 
         for monom, coeff in element.items():
+            coeff = domain_new(coeff, orig_domain)
             if coeff:  # Skip zero coefficients
-                coeff = domain_new(coeff, orig_domain)
                 poly[monom] = coeff
 
         return poly
